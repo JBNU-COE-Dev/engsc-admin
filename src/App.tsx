@@ -3,6 +3,7 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { Layout } from '@/components/layout/Layout';
 import { LoginPage } from '@/modules/auth/LoginPage';
+import { ChangePasswordPage } from '@/modules/auth/ChangePasswordPage';
 import { NoticeListPage } from '@/modules/notices/NoticeListPage';
 import { NoticeFormPage } from '@/modules/notices/NoticeFormPage';
 import { ResourceUploadPage } from '@/modules/resources/ResourceUploadPage';
@@ -20,6 +21,16 @@ function App() {
       <BrowserRouter basename="/admin">
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/password"
+            element={
+              <ProtectedRoute>
+                <Layout>
+                  <ChangePasswordPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/notices"
             element={

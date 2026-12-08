@@ -99,6 +99,19 @@ export interface LoginResponse {
   nickname?: string | null;
 }
 
+export interface VerifyResponse {
+  valid: boolean;
+  /** 아이디/비밀번호 관리자 계정 여부 */
+  passwordAccount?: boolean;
+  /** 비밀번호를 변경해야 다른 기능을 사용할 수 있는 상태 */
+  mustChangePassword?: boolean;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
 // 매칭 관련 타입
 export interface MatchingRequestDto {
   title: string;

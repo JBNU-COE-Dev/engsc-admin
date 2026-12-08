@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import { LoginRequest, LoginResponse } from '@/types';
+import { ChangePasswordRequest, LoginRequest, LoginResponse, VerifyResponse } from '@/types';
 
 export const authApi = {
   // 로그인
@@ -19,13 +19,19 @@ export const authApi = {
     await apiClient.post('/api/auth/logout');
   },
 
-  // 토큰 검증
-  verifyToken: async (): Promise<boolean> => {
+  // 비밀번호 변경 (기존 토큰은 무효화되고 새 토큰을 받는다)
+  changePassword: async (data: ChangePasswordRequest): Promise<LoginResponse> => {
+    const response = await apiClient.post<LoginResponse>('/api/auth/admin/password', data);
+    return response.data;
+  },
+
+  // 토큰 검증 (유효하지 않으면 null)
+  verifyToken: async (): Promise<VerifyResponse | null> => {
     try {
-      await apiClient.get('/api/auth/verify');
-      return true;
+      const response = await apiClient.get<VerifyResponse>('/api/auth/verify');
+      return response.data;
     } catch {
-      return false;
+      return null;
     }
   },
 };

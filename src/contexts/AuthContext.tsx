@@ -1,12 +1,15 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { authApi } from '@/api/auth';
-import { LoginRequest } from '@/types';
+import { ChangePasswordRequest, LoginRequest } from '@/types';
 
 interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
+  passwordAccount: boolean;
+  mustChangePassword: boolean;
   login: (credentials: LoginRequest) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<void>;
+  changePassword: (data: ChangePasswordRequest) => Promise<void>;
   logout: () => void;
 }
 
@@ -15,6 +18,8 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [passwordAccount, setPasswordAccount] = useState<boolean>(false);
+  const [mustChangePassword, setMustChangePassword] = useState<boolean>(false);
 
   useEffect(() => {
     // 페이지 로드 시 토큰 검증
@@ -22,9 +27,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (token) {
       authApi
         .verifyToken()
-        .then((isValid) => {
-          setIsAuthenticated(isValid);
-          if (!isValid) {
+        .then((result) => {
+          setIsAuthenticated(result !== null);
+          setPasswordAccount(result?.passwordAccount ?? false);
+          setMustChangePassword(result?.mustChangePassword ?? false);
+          if (!result) {
             localStorage.removeItem('auth_token');
           }
         })
@@ -68,6 +75,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setIsAuthenticated(true);
   };
 
+  const changePassword = async (data: ChangePasswordRequest) => {
+    const response = await authApi.changePassword(data);
+    localStorage.setItem('auth_token', response.token);
+    setMustChangePassword(false);
+  };
+
   const logout = () => {
     localStorage.removeItem('auth_token');
     setIsAuthenticated(false);
@@ -77,7 +90,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, isLoading, login, loginWithGoogle, logout }}>
+    <AuthContext.Provider
+      value={{
+        isAuthenticated,
+        isLoading,
+        passwordAccount,
+        mustChangePassword,
+        login,
+        loginWithGoogle,
+        changePassword,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
